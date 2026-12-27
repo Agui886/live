@@ -1,35 +1,150 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>在线直播</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; background-color: #000; overflow: hidden; }
-    #player-container { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
-  </style>
-  <!-- 替换为真实的 TcPlayer 脚本直链 -->
-  <script src="https://qcloud.com" charset="utf-8"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <meta name="referrer" content="no-referrer">
+    <title>在线直播</title>
+
+    <!-- 腾讯云 TcPlayer SDK -->
+    <script src="https://web.sdk.qcloud.com/player/tcplayer/release/v4.9.0/TcPlayer-4.9.0.js"></script>
+    <link rel="stylesheet"
+          href="https://web.sdk.qcloud.com/player/tcplayer/release/v4.9.0/tcplayer.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            background: #000;
+            overflow: hidden;
+        }
+
+        #player-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: #000;
+        }
+
+        #player-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        #error-message {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            color: #fff;
+            text-align: center;
+            font-size: 15px;
+            line-height: 1.8;
+            z-index: 10;
+        }
+    </style>
 </head>
+
 <body>
-  <div id="player-container"></div>
 
-  <script>
+<div id="player-container">
+    <div id="error-message"></div>
+</div>
+
+<script>
+(function () {
+
+    // 获取 URL 参数
     const params = new URLSearchParams(window.location.search);
-    const streamUrl = params.get('url') || 'webrtc://https://cybzsa.com';
 
-    const player = new TcPlayer('player-container', {
-      "webrtc": streamUrl,
-      "autoplay": true,
-      "live": true,
-      "width": "100%",
-      "height": "100%",
-      "wording": {
-        2003: "当前暂未开播或信号已断开，请稍后刷新重试",
-        2032: "网络请求失败，请检查网络或直播地址"
-      }
-    });
-  </script>
+    // 默认直播地址
+    const defaultUrl = 'webrtc://bkkk.cybzsa.com/live/1222_zm';
+
+    // 获取直播地址
+    const streamUrl = params.get('url') || defaultUrl;
+
+    // 错误提示
+    function showError(message) {
+        const errorBox = document.getElementById('error-message');
+        errorBox.innerText = message;
+        errorBox.style.display = 'block';
+    }
+
+    // 初始化播放器
+    function initPlayer() {
+
+        if (typeof TcPlayer === 'undefined') {
+            showError('播放器加载失败，请刷新页面重试');
+            return;
+        }
+
+        try {
+
+            const player = new TcPlayer('player-container', {
+
+                // WebRTC 直播地址
+                webrtc: streamUrl,
+
+                // 自动播放
+                autoplay: true,
+
+                // 直播模式
+                live: true,
+
+                // 播放器尺寸
+                width: '100%',
+                height: '100%',
+
+                // 语言
+                language: 'zh-CN',
+
+                // 错误提示
+                wording: {
+                    2003: '当前暂未开播或信号已断开，请稍后刷新重试',
+                    2032: '网络请求失败，请检查网络或直播地址',
+                    2048: '直播地址无效或视频格式不支持'
+                },
+
+                // 隐藏部分默认控件
+                controls: 'default',
+
+                // 不显示封面
+                poster: ''
+            });
+
+            // 播放错误监听
+            player.on('error', function () {
+                showError('当前暂未开播或信号已断开，请稍后刷新重试');
+            });
+
+        } catch (error) {
+            console.error('播放器初始化失败:', error);
+            showError('播放器初始化失败，请刷新页面重试');
+        }
+    }
+
+    // 等待 SDK 加载完成
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initPlayer);
+    } else {
+        initPlayer();
+    }
+
+})();
+</script>
+
 </body>
 </html>
