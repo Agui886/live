@@ -8,14 +8,13 @@
 
     <title>在线直播</title>
 
-    <!-- 腾讯云播放器 CSS -->
     <link rel="stylesheet"
-          href="https://web.sdk.qcloud.com/player/tcplayer/release/v4.5.1/tcplayer.min.css">
+    href="https://web.sdk.qcloud.com/player/tcplayer/release/v4.5.1/tcplayer.min.css">
 
-    <!-- WebRTC 播放依赖：必须在 TCPlayer 之前加载 -->
     <script src="https://web.sdk.qcloud.com/player/tcplayer/release/v4.5.1/libs/TXLivePlayer-1.2.0.min.js"></script>
 
-    <!-- 腾讯云播放器 JS -->
+    <script src="https://web.sdk.qcloud.com/player/tcplayer/release/v4.5.1/libs/hls.min.0.13.2m.js"></script>
+
     <script src="https://web.sdk.qcloud.com/player/tcplayer/release/v4.5.1/tcplayer.v4.5.1.min.js"></script>
 
     <style>
@@ -53,28 +52,31 @@
     playsinline
     webkit-playsinline
     controls
-    autoplay
     preload="auto">
 </video>
 
 <script>
 (function () {
 
-    // 获取直播地址
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(location.search);
 
     const streamUrl = params.get('url') ||
         'webrtc://bkkk.cybzsa.com/live/1222_zm';
 
     console.log('直播地址:', streamUrl);
 
-    // 检查播放器 SDK
+    // 检查 HLS 依赖
+    console.log('Hls:', typeof Hls);
+
+    // 检查 WebRTC 依赖
+    console.log('TXLivePlayer:', typeof TXLivePlayer);
+
+    // 检查播放器
     if (typeof TCPlayer !== 'function') {
         console.error('TCPlayer SDK 加载失败');
         return;
     }
 
-    // 初始化播放器
     const player = TCPlayer('player-container', {
 
         sources: [{
@@ -93,28 +95,19 @@
         }
     });
 
-    // 播放成功
-    player.on('playing', function () {
-        console.log('直播播放成功');
-    });
+    window.livePlayer = player;
 
-    // 开始加载
     player.on('loadstart', function () {
         console.log('开始加载直播流');
     });
 
-    // 等待播放
-    player.on('waiting', function () {
-        console.log('直播缓冲中');
+    player.on('playing', function () {
+        console.log('直播播放成功');
     });
 
-    // 播放错误
     player.on('error', function () {
-        console.error('播放器错误:', player.error());
+        console.error('播放错误:', player.error());
     });
-
-    // 方便调试
-    window.livePlayer = player;
 
 })();
 </script>
