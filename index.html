@@ -9,22 +9,20 @@
     html, body { width: 100%; height: 100%; background-color: #000; overflow: hidden; }
     #player-container { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
   </style>
-  <!-- 引入腾讯云免 License 版 WebRTC 播放器 -->
+  <!-- 替换为真实的 TcPlayer 脚本直链 -->
   <script src="https://qcloud.com" charset="utf-8"></script>
 </head>
 <body>
   <div id="player-container"></div>
 
   <script>
-    // 1. 优先读取网址中的 ?url= 参数，没有则使用默认地址
     const params = new URLSearchParams(window.location.search);
-    const streamUrl = params.get('url') || 'webrtc://bkkk.cybzsa.com/live/1222_zm';
+    const streamUrl = params.get('url') || 'webrtc://https://cybzsa.com';
 
-    // 2. 初始化播放器
     const player = new TcPlayer('player-container', {
       "webrtc": streamUrl,
-      "autoplay": true,      // 自动播放（部分手机浏览器需点击画面触发声音）
-      "live": true,          // 直播模式
+      "autoplay": true,
+      "live": true,
       "width": "100%",
       "height": "100%",
       "wording": {
